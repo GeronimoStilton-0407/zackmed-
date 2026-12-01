@@ -1,0 +1,25 @@
+services:
+  zackmed-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zackmed-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - STT_API_KEY=${STT_API_KEY:-key not set}
+      - TTS_API_KEY=${TTS_API_KEY:-key not set}
+      - LLM_API_KEY=${LLM_API_KEY:-key not set}
+      - PHARMACY_API_KEY=${PHARMACY_API_KEY:-key not set}
+      - DEFAULT_CITY=${DEFAULT_CITY:-Bengaluru}
+      - DEFAULT_AREA=${DEFAULT_AREA:-Indiranagar}
+      - DEFAULT_RADIUS_KM=${DEFAULT_RADIUS_KM:-5.0}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
